@@ -41,6 +41,7 @@ catkin_package(
 include_directories(include ${catkin_INCLUDE_DIRS})
 
 add_library(${PROJECT_NAME}
+  src/joint_compute_torque_controller.cpp
   src/joint_effort_controller.cpp
   src/joint_group_effort_controller.cpp
   src/joint_group_position_controller.cpp
