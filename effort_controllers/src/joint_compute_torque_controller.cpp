@@ -12,6 +12,7 @@ namespace effort_controllers {
   {
     pos_command_sub_.shutdown();
     all_command_sub_.shutdown();
+    gains_sub_.shutdown();
   }
 
   bool JointComputeTorqueController::init(hardware_interface::EffortJointInterface *robot, ros::NodeHandle &n)
@@ -34,6 +35,7 @@ namespace effort_controllers {
     // Start command subscriber
     pos_command_sub_ = n.subscribe<std_msgs::Float64>("command", 1, &JointComputeTorqueController::setPosCommandCB, this);
     all_command_sub_ = n.subscribe<std_msgs::Float64MultiArray>("commands", 1, &JointComputeTorqueController::setAllCommandCB, this);
+    gains_sub_ = n.subscribe<std_msgs::Float64MultiArray>("gains", 1, &JointComputeTorqueController::setGainsCB, this);
 
     // Get joint handle from hardware interface
     joint_ = robot->getHandle(joint_name);
@@ -204,6 +206,28 @@ namespace effort_controllers {
           }
       }
     loop_count_++;
+  }
+
+  void JointComputeTorqueController::setGainsCB(const std_msgs::Float64MultiArrayConstPtr& msg)
+  {
+    double p, i, d, i_max, i_min;
+    bool antiwindup;
+    getGains(p, i, d, i_max, i_min, antiwindup);
+
+    if (msg->data.size() == 2)
+    {
+      // [p, d] only — keep current i, i_max, i_min
+      setGains(msg->data[0], i, msg->data[1], i_max, i_min, antiwindup);
+    }
+    else if (msg->data.size() == 5)
+    {
+      // [p, i, d, i_max, i_min]
+      setGains(msg->data[0], msg->data[1], msg->data[2], msg->data[3], msg->data[4], antiwindup);
+    }
+    else
+    {
+      ROS_WARN("[JointComputeTorqueController] pid/gains must have 2 ([p,d]) or 5 ([p,i,d,i_max,i_min]) elements");
+    }
   }
 
   void JointComputeTorqueController::setPosCommandCB(const std_msgs::Float64ConstPtr& msg)

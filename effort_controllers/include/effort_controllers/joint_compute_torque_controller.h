@@ -59,9 +59,11 @@ namespace effort_controllers
 
     ros::Subscriber pos_command_sub_;
     ros::Subscriber all_command_sub_;
+    ros::Subscriber gains_sub_;
 
     void setPosCommandCB(const std_msgs::Float64ConstPtr& msg);
     void setAllCommandCB(const std_msgs::Float64MultiArrayConstPtr& msg);
+    void setGainsCB(const std_msgs::Float64MultiArrayConstPtr& msg);
     void enforceJointPositionLimits(double &command);
     void enforceJointVelocityLimits(double &command);
 
